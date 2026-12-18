@@ -6,7 +6,7 @@ LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake_modules/")
 include(GNUInstallDirs)
 
 find_package(CFITSIO REQUIRED)
-find_package(INDI REQUIRED)
+find_package(INDI COMPONENTS driver REQUIRED)
 find_package(QHY REQUIRED)
 find_package(ZLIB REQUIRED)
 find_package(Nova REQUIRED)
@@ -46,6 +46,8 @@ SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wno-error")
 SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-error")
 
 IF (APPLE)
+    # Keep libusb linked on macOS, where qhy_fw.cpp loads firmware directly.
+    set(QHY_USB_LIBRARIES ${USB1_LIBRARIES})
     SET(indiqhy_SRCS
         ${CMAKE_CURRENT_SOURCE_DIR}/qhy_ccd.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/qhy_fw.cpp
@@ -60,7 +62,7 @@ ENDIF ()
 
 add_executable(indi_qhy_ccd ${indiqhy_SRCS})
 
-target_link_libraries(indi_qhy_ccd ${INDI_LIBRARIES} ${CFITSIO_LIBRARIES} ${QHY_LIBRARIES} ${USB1_LIBRARIES} ${NOVA_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(indi_qhy_ccd ${INDI_LIBRARIES} ${QHY_LIBRARIES} ${QHY_USB_LIBRARIES} ${NOVA_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 
 IF (${CMAKE_SYSTEM_NAME} MATCHES "Linux|FreeBSD")
     target_link_libraries(indi_qhy_ccd rt)
@@ -72,7 +74,7 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/indi_qhy.xml DESTINATION ${INDI_DATA_D
 
 ########### qhy_test_ccd ###########
 add_executable(qhy_ccd_test ${CMAKE_CURRENT_SOURCE_DIR}/qhy_ccd_test.cpp)
-target_link_libraries(qhy_ccd_test ${QHY_LIBRARIES} ${USB1_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(qhy_ccd_test ${QHY_LIBRARIES} ${QHY_USB_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 IF (${CMAKE_SYSTEM_NAME} MATCHES "Linux|FreeBSD")
     target_link_libraries(qhy_ccd_test rt)
 endif()
@@ -81,7 +83,7 @@ install(TARGETS qhy_ccd_test RUNTIME DESTINATION bin )
 
 ########### qhy_video_test ###########
 add_executable(qhy_video_test ${CMAKE_CURRENT_SOURCE_DIR}/qhy_video_test.cpp)
-target_link_libraries(qhy_video_test ${QHY_LIBRARIES} ${USB1_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(qhy_video_test ${QHY_LIBRARIES} ${QHY_USB_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 IF (${CMAKE_SYSTEM_NAME} MATCHES "Linux|FreeBSD")
     target_link_libraries(qhy_video_test rt)
 endif()
@@ -90,7 +92,7 @@ install(TARGETS qhy_video_test RUNTIME DESTINATION bin )
 
 ########### qhy_camera_bench ###########
 add_executable(qhy_camera_bench ${CMAKE_CURRENT_SOURCE_DIR}/qhy_camera_bench.cpp)
-target_link_libraries(qhy_camera_bench ${QHY_LIBRARIES} ${USB1_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+target_link_libraries(qhy_camera_bench ${QHY_LIBRARIES} ${QHY_USB_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
 IF (${CMAKE_SYSTEM_NAME} MATCHES "Linux|FreeBSD")
     target_link_libraries(qhy_camera_bench rt)
 endif()
