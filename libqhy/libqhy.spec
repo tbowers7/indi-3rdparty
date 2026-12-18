@@ -3,7 +3,7 @@ Version:2.1.3.git
 Release: %(T=%{_topdir}; mkdir -p $T 2>/dev/null; [ -f $T/.release-stamp-%{name} ] || date -u +%%Y%%m%%d%%H%%M%%S > $T/.release-stamp-%{name} 2>/dev/null; cat $T/.release-stamp-%{name} 2>/dev/null || date -u +%%Y%%m%%d%%H%%M%%S)%{?dist}
 Summary: Instrument Neutral Distributed Interface 3rd party drivers
 
-License: LGPLv2
+License: LGPLv2 AND GPL-2.0-or-later
 # See COPYRIGHT file for a description of the licenses and files covered
 
 URL: https://indilib.org
@@ -48,7 +48,8 @@ BuildRequires: pkgconfig(libjpeg)
 BuildRequires: pkgconfig(libusb-1.0)
 BuildRequires: pkgconfig(zlib)
 
-Requires: fxload
+Requires: libusb1
+
 
 %description
 INDI is a distributed control protocol designed to operate
@@ -78,6 +79,8 @@ find %buildroot -type f \( -name '*.so' -o -name '*.so.*' \) -exec chmod 755 {} 
 %files
 %{_libdir}/*
 %{_includedir}/libqhy
+%{_libexecdir}/indi-qhy-fxload
+%license libqhy/fxload/COPYING
 /usr/lib/udev/rules.d/85-qhyccd.rules
 /usr/lib/firmware/qhy
 

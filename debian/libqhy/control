@@ -2,12 +2,12 @@ Source: libqhy
 Section: libs
 Priority: extra
 Maintainer: Jasem Mutlaq <mutlaqja@ikarustech.com>
-Build-Depends: debhelper (>= 6), cdbs, cmake, libusb-1.0-0
+Build-Depends: debhelper (>= 6), cdbs, cmake, libusb-1.0-0-dev
 Standards-Version: 3.9.1
 
 Package: libqhy
 Architecture: amd64 armhf arm64
-Depends: ${shlibs:Depends}, ${misc:Depends}, fxload
+Depends: ${shlibs:Depends}, ${misc:Depends}
 conflicts: firmware-ccd
 replaces: firmware-ccd
 Description: libqhy provide libraries to access and control QHY CCDs and Filter Wheels.

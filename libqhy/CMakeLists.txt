@@ -55,10 +55,22 @@ elseif (UNIX AND NOT WIN32)
     SET (UDEVRULES_SOURCE_FILE "${CMAKE_CURRENT_SOURCE_DIR}/85-qhyccd.rules")
     SET (UDEVRULES_GENERATED_FILE "${CMAKE_CURRENT_BINARY_DIR}/85-qhyccd.rules")
 
+    set(QHY_UDEV_SED_ARGS -e "s@/lib/firmware/qhy@${QHY_FIRMWARE_INSTALL_DIR}@g")
+    if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      # The distribution fxload utility may predate Cypress FX3 support.
+      # Install the libusb-based helper under a private name so other devices
+      # can continue to use the distribution's loader.
+      add_subdirectory(fxload)
+      list(APPEND QHY_UDEV_SED_ARGS
+        -e "s@/sbin/fxload@${CMAKE_INSTALL_FULL_LIBEXECDIR}/indi-qhy-fxload@g"
+        -e [[s@-D \$env{DEVNAME}@-p $env{BUSNUM},$env{DEVNUM}@g]])
+    endif()
+
     add_custom_command(
       OUTPUT "${UDEVRULES_GENERATED_FILE}"
-      COMMAND sed -e "s@/lib/firmware/qhy@${QHY_FIRMWARE_INSTALL_DIR}@g" "${UDEVRULES_SOURCE_FILE}" > "${UDEVRULES_GENERATED_FILE}"
+      COMMAND sed ${QHY_UDEV_SED_ARGS} "${UDEVRULES_SOURCE_FILE}" > "${UDEVRULES_GENERATED_FILE}"
       DEPENDS "${UDEVRULES_SOURCE_FILE}"
+      VERBATIM
     )
     add_custom_target(
       QHY_CCD_UDEVRULE_GENERATED_TARGET
@@ -67,6 +79,16 @@ elseif (UNIX AND NOT WIN32)
     )
 
     install (FILES ${UDEVRULES_GENERATED_FILE} DESTINATION ${UDEVRULES_INSTALL_DIR})
+
+    if (INDI_BUILD_UNITTESTS AND TARGET indi-qhy-fxload)
+      enable_testing()
+      add_test(NAME qhy_fxload_rules COMMAND ${CMAKE_COMMAND}
+        "-DRULES=${UDEVRULES_GENERATED_FILE}"
+        "-DLOADER=$<TARGET_FILE:indi-qhy-fxload>"
+        "-DLOADER_INSTALL_PATH=${CMAKE_INSTALL_FULL_LIBEXECDIR}/indi-qhy-fxload"
+        "-DFIRMWARE_DIR=${QHY_FIRMWARE_INSTALL_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/fxload/test_rules.cmake")
+    endif()
   endif ()
 endif ()
 
